@@ -9,6 +9,8 @@ because a future refactor that lets the 404 escape would break every caller
 that treats absence as normal.
 
 Transport reality: HTTPS only. `endpoints/agentcert.py` has no edge path.
+
+All identities and certificates exercised here are synthetic.
 """
 
 from __future__ import annotations
