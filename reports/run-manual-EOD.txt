@@ -1,0 +1,34 @@
+TrustModel EOD - SDK + MCP lane
+Run: run-manual   SDK: 3.7.0   Status: AMBER
+Base URL: https://api.trustmodel.ai   Edge configured: False
+Node SDK: 0.3.4
+Sources: Python 3.7.0 (local clone) | Node 0.3.4 (local clone) | MCP 0.2.2 (local clone)
+
+MATRIX
+                  Py-HTTPS    Py-edge     Node-HTTPS  Node-edge   MCP-stdio   MCP-HTTPS   
+------------------------------------------------------------------------------------------
+SKU1 Eval         --          N/A         --          --          --          BLOCK       
+SKU2 Monitor      --          N/A         --          --          --          BLOCK       
+SKU3 Govern       --          --          --          --          --          BLOCK       
+SKU4 AgentCert    --          N/A         --          --          --          BLOCK       
+
+Legend: PASS ok | FAIL broken | BLOCK someone must fix | N/A path does not exist
+
+RED CELLS (4)
+  Cell      Test    Owner     ETA           Ticket
+  SKU1      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU2      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU3      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU4      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+
+N/A - STATED SO NOBODY RE-CHASES THEM
+  SKU1 Eval x edge: agentic.py has no edge code path -- Aurora HTTPS only. Architectural, not a defect.
+  SKU2 Monitor x edge: agentic.py has no edge code path -- Aurora HTTPS only.
+  SKU4 AgentCert x edge: agentcert.py has no edge code path -- Aurora HTTPS only.
+
+Note: this file is generated. Strip nothing else, but do not paste
+local paths or key material into the channel.

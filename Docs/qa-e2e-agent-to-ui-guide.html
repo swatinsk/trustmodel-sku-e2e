@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent to UI Testing</title>
+<style>
+:root{--ink:#1a1c20;--ink-2:#4d535c;--ink-3:#828a95;--ground:#fbfaf8;--card:#fff;--line:#e5e2dc;--line-2:#f2efe9;
+--accent:#1c6357;--accent-2:#2d8878;--accent-soft:#e6f0ed;--amber:#8a5d14;--amber-soft:#fdf4e3;
+--red:#a02f28;--red-soft:#fceceb;--blue:#2a5580;--blue-soft:#eaf0f7;--green:#1f6b45;--green-soft:#e9f3ed;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#eeece8;--ink-2:#b5bac1;--ink-3:#868d97;
+--ground:#15171b;--card:#1d2026;--line:#30343b;--line-2:#24272d;--accent:#6ec3b0;--accent-2:#8bd4c3;--accent-soft:#1a2b28;
+--amber:#dcae5f;--amber-soft:#2b2519;--red:#e78b81;--red-soft:#2d1d1c;--blue:#8fb6dd;--blue-soft:#1b2530;
+--green:#74c295;--green-soft:#17251d;}}
+:root[data-theme="dark"]{--ink:#eeece8;--ink-2:#b5bac1;--ink-3:#868d97;--ground:#15171b;--card:#1d2026;--line:#30343b;
+--line-2:#24272d;--accent:#6ec3b0;--accent-2:#8bd4c3;--accent-soft:#1a2b28;--amber:#dcae5f;--amber-soft:#2b2519;
+--red:#e78b81;--red-soft:#2d1d1c;--blue:#8fb6dd;--blue-soft:#1b2530;--green:#74c295;--green-soft:#17251d;}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:15.5px/1.68 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding-block:42px;padding-left:20px;padding-right:20px}
+.wrap{max-width:940px;margin:0 auto}
+.eyebrow{font:600 11px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+h1{font-size:33px;line-height:1.12;margin:0 0 12px;letter-spacing:-.024em;text-wrap:balance}
+.standfirst{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0 0 10px}
+.meta{font-size:13px;color:var(--ink-3);margin:0 0 32px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+h2{font-size:22px;margin:46px 0 6px;letter-spacing:-.016em}
+h2 .num{font:700 12px/1 var(--mono);color:var(--accent);display:block;margin-bottom:9px;letter-spacing:.1em}
+h3{font-size:16px;margin:28px 0 8px;font-weight:650}
+p{margin:0 0 14px}.lede{color:var(--ink-2);margin-bottom:18px}
+code{font-family:var(--mono);font-size:.87em;background:var(--line-2);padding:1.5px 5px;border-radius:3px;word-break:break-word}
+pre{font-family:var(--mono);font-size:12px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:15px;overflow-x:auto;margin:15px 0}
+pre code{background:none;padding:0;font-size:inherit}
+pre .c{color:var(--ink-3)}
+.box{border-radius:8px;padding:17px 19px;margin:20px 0;border:1px solid var(--line)}
+.box p:last-child,.box ul:last-child,.box table:last-child{margin-bottom:0}
+.box .tag{font:700 10.5px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;display:block;margin-bottom:9px}
+.crit{background:var(--red-soft);border-color:transparent}.crit .tag{color:var(--red)}
+.good{background:var(--green-soft);border-color:transparent}.good .tag{color:var(--green)}
+.warn{background:var(--amber-soft);border-color:transparent}.warn .tag{color:var(--amber)}
+.info{background:var(--blue-soft);border-color:transparent}.info .tag{color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:16px 0}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 10.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 7px;border-radius:4px;font:600 10.5px/1.5 var(--mono);white-space:nowrap}
+.p-pass{background:var(--green-soft);color:var(--green)}
+.p-fail{background:var(--red-soft);color:var(--red)}
+.p-block{background:var(--amber-soft);color:var(--amber)}
+.p-na{background:var(--line);color:var(--ink-2)}
+ul,ol{margin:0 0 14px;padding-left:21px}li{margin-bottom:7px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:20px 0}
+.kpi>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;text-align:center}
+.kpi .n{font:700 27px/1 var(--mono);font-variant-numeric:tabular-nums;display:block;margin-bottom:6px}
+.kpi .l{font:600 10px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--ink-3);font-size:12.5px}
+
+.step{margin:0 0 14px;counter-increment:st;position:relative;padding-left:34px;margin:0 0 14px}
+.step::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 12px/22px var(--mono);text-align:center}
+.steps{counter-reset:st;margin:14px 0}
+.url{font-family:var(--mono);font-size:.87em;color:var(--accent)}
+td code{white-space:nowrap}
+</style>
+</head>
+
+<body><div class="wrap">
+<div class="eyebrow">QA guide · SKU1–SKU4 · SDK + MCP</div>
+<h1>Agent to UI: end-to-end testing</h1>
+<p class="standfirst">How a QA engineer runs a test agent through each SKU with the Python SDK, Node SDK and MCP server, then confirms every result in the TrustModel web app. It also covers testing your local SDK clones or the published packages.</p>
+<p class="meta">Written 1 Oct 2026 · Target: production (<code>api.trustmodel.ai</code> / <code>app.trustmodel.ai</code>) · All test data synthetic · For installing the SDKs from zero, see <code>trustmodel-local-setup-guide.html</code>; for writing your own scenarios, see <code>agent-console-runbook.html</code>.</p>
+
+<div class="box warn"><span class="tag">Read before you run anything</span>
+<ul>
+<li><strong>This runs against production.</strong> Every agent evaluation costs <strong>0.1 credits</strong> (one full matrix run costs 0.2), and decisions and spans are recorded on the real org. Use only the synthetic agents and data in this guide.</li>
+<li><strong>Never paste a key</strong> into a ticket, Slack, a screenshot or this guide's evidence. The <code>.env</code> file stays on your machine.</li>
+<li><strong>"Not what I expected" is a result, not a mistake.</strong> Write it down with the run id, and don't re-run until it goes away.</li>
+</ul></div>
+
+<h2><span class="num">01</span>How a test travels</h2>
+<pre><code>  your agent (Python / Node / MCP client)
+        │  SDK call with your API key + org id
+        ▼
+  api.trustmodel.ai  ──────────────►  stored on your org
+        │                                   │
+        │  reply: run id, decision, …       │  same data, read by the web app
+        ▼                                   ▼
+  harness report (reports/&lt;RUN_ID&gt;.json)   app.trustmodel.ai pages
+        └──────────── QA compares the two ───────────┘</code></pre>
+<p>The harness proves the <strong>SDK call worked</strong>. The web app proves the <strong>result landed on the account</strong> where a customer would see it. You need both. A green harness cell with nothing in the UI is a defect.</p>
+
+<h2><span class="num">02</span>One-time setup</h2>
+<div class="steps">
+<div class="step"><strong>Node 22.12 or newer.</strong> The MCP server refuses to start on older versions. <code>nvm use 22 &amp;&amp; node -v</code></div>
+<div class="step"><strong>Get the test harness.</strong> It lives in the <code>trustmodel-sku-e2e</code> folder of the team workspace. It isn't a git repo; ask your lead for a copy if you don't have it. Then:
+<pre><code>cd trustmodel-sku-e2e
+python3 -m venv .venv
+.venv/bin/pip install -e ../trustmodel-python-sdk "pytest&gt;=7.4" anthropic   # your LOCAL Python clone
+(cd ../trustmodel-node-sdk &amp;&amp; npm ci &amp;&amp; npm run build)                     # your LOCAL Node clone
+(cd ../trustmodel-mcp-server &amp;&amp; npm ci &amp;&amp; npm run build)                  # your LOCAL MCP clone</code></pre></div>
+<div class="step"><strong>Create an API key</strong> in the web app at <span class="url">/app/keys</span>. Use a dedicated test key, not a personal one.</div>
+<div class="step"><strong>Fill in <code>.env</code></strong> from <code>.env.example</code>:
+<div class="scroll"><table>
+<tr><th>Key</th><th>What it is</th><th>Where it comes from</th></tr>
+<tr><td><code>TRUSTMODEL_API_KEY</code></td><td>Bearer key for every call</td><td><span class="url">/app/keys</span></td></tr>
+<tr><td><code>TRUSTMODEL_ORGANIZATION_ID</code></td><td>Org UUID, sent as <code>X-Organization-ID</code>; guardrails return 400 without it</td><td>Ask your org admin. No page or API shows it yet (TRUS-1888).</td></tr>
+<tr><td><code>TRUSTMODEL_BASE_URL</code></td><td><code>https://api.trustmodel.ai</code></td><td>fixed</td></tr>
+<tr><td><code>TM_DEMO_AGENT</code></td><td>The agent's registered name, used for the SKU4 certificate</td><td>Register it at <span class="url">/app/ans</span> as type <strong>standalone</strong> (step 5)</td></tr>
+<tr><td><code>ANTHROPIC_API_KEY</code>, <code>ANTHROPIC_BASE_URL</code>, <code>DEMO_LLM_MODEL</code></td><td>The LLM the SKU2 agent calls (Claude via Azure AI Foundry)</td><td>Your lead. Without them SKU2 shows BLOCKED, not FAIL.</td></tr>
+</table></div>
+Then run <code>./scripts/check_env.sh</code>. It must print <code>OK</code>. It catches the most common trap: an unfilled <code>&lt;placeholder&gt;</code> stops the file loading, so every key below it is silently unset.</div>
+<div class="step"><strong>Register the SKU4 agent once.</strong> In <span class="url">/app/ans</span>, register <code>synthetic-triage-agent</code> as type <em>standalone</em>. A name alone doesn't verify yet: a certificate must be issued from a <em>completed</em> agent evaluation (section 05, SKU4).</div>
+</div>
+
+<h2><span class="num">03</span>Choose what you're testing: local clones or published packages</h2>
+<p>The same tests can run against <strong>your local SDK clones</strong> (proves your branch works) or <strong>the published PyPI and npm packages</strong> (proves what customers install). Every report's header says which one it ran, so the two can't be confused.</p>
+<div class="scroll"><table>
+<tr><th></th><th>Local clones (default)</th><th>Published packages</th></tr>
+<tr><td>One-time setup</td><td>section 02, step 2</td><td><code>./scripts/setup_published.sh</code><br>pin versions with e.g. <code>PY_VERSION=3.7.0 NODE_VERSION=0.3.4 MCP_VERSION=0.2.1 ./scripts/setup_published.sh</code></td></tr>
+<tr><td>Run</td><td><code>./scripts/run_all.sh</code></td><td><code>./scripts/run_all.sh --published</code></td></tr>
+<tr><td>Python comes from</td><td><code>.venv</code>: editable install of <code>trustmodel-python-sdk</code></td><td><code>.venv-published</code>: <code>trustmodel</code> from PyPI</td></tr>
+<tr><td>Node comes from</td><td><code>trustmodel-node-sdk/dist</code>. Rebuild after switching branches.</td><td><code>published/node_modules/@trustmodel/sdk</code></td></tr>
+<tr><td>MCP comes from</td><td><code>trustmodel-mcp-server</code></td><td><code>published/node_modules/@trustmodel/mcp-server</code></td></tr>
+<tr><td>Run id prefix</td><td><code>LOCAL-MMDD-HHMM</code></td><td><code>PUB-MMDD-HHMM</code></td></tr>
+</table></div>
+<p><strong>Confirm before every run.</strong> The script prints the sources first, and the EOD report repeats them:</p>
+<pre><code>==&gt; testing PUBLISHED packages
+    python 3.7.0 (published)
+    node   0.3.4 (published)
+    mcp    0.2.1 (published)</code></pre>
+<p>Under the hood, two environment variables do the switching for Node and MCP; you can also set them by hand: <code>TM_NODE_SDK_PATH</code> (a <code>file://</code> URL of a built <code>dist/index.js</code>) and <code>TM_MCP_SERVER_DIR</code> (a folder containing <code>bin/trustmodel-mcp.mjs</code>). Python is whichever <code>trustmodel</code> the chosen venv imports.</p>
+<div class="box info"><span class="tag">Expected differences today (1 Oct)</span>
+<p>The published packages are behind the local clones, so some cells should differ. If they <em>match</em>, something didn't switch.</p>
+<ul>
+<li><strong>Node guardrails (SKU3, Node-HTTPS):</strong> published 0.3.4 <strong>FAILs</strong> with <code>400 Bad Request</code>. A local build of the TRUS-1856 branch PASSes.</li>
+<li><strong>MCP tools:</strong> published 0.2.1 lists <strong>22</strong> tools with no <code>trustmodel_guardrails_check</code>; local 0.2.2 lists 23. Published 0.2.1 also can't upload traces to Azure (missing header), so trace-upload MCP tools fail on it.</li>
+</ul></div>
+
+<h2><span class="num">04</span>Run the agents and collect the ids</h2>
+<pre><code>cd trustmodel-sku-e2e
+./scripts/run_all.sh            # or: ./scripts/run_all.sh --published
+# about 2–4 minutes; SKU1 polls an evaluation to completion</code></pre>
+<p>Each run writes <code>reports/&lt;RUN_ID&gt;.json</code> (every cell) and <code>reports/&lt;RUN_ID&gt;-EOD.txt</code> (the matrix and the red cells). Pull out the ids you'll look up in the UI:</p>
+<pre><code>jq -r '.cells[] | select(.status != "N/A") | "\(.test_id)\t\(.transport)\t\(.status)\t\(.detail[0:90])"' reports/&lt;RUN_ID&gt;.json</code></pre>
+<div class="scroll"><table>
+<tr><th>Write down</th><th>From cell</th><th>Looks like</th><th>Used in</th></tr>
+<tr><td>Python agent evaluation id</td><td>S1.1 (https)</td><td><code>evaluation id=1124</code></td><td>SKU1</td></tr>
+<tr><td>Node agent evaluation id</td><td>S9.1 (node-https)</td><td><code>run id=1125 status=processing</code></td><td>SKU1</td></tr>
+<tr><td>Monitored agent</td><td>S2.4</td><td><code>synthetic-research-agent</code></td><td>SKU2</td></tr>
+<tr><td>Run start time (UTC)</td><td><code>started_at</code> at the top of the JSON</td><td><code>2026-10-01T06:11:31+00:00</code></td><td>SKU2, SKU3</td></tr>
+<tr><td>Decision rule</td><td>S3.1 / S9.3</td><td><code>rule_id='default-allow-all'</code></td><td>SKU3</td></tr>
+<tr><td>Certified agent</td><td>S4.1</td><td><code>synthetic-triage-agent</code></td><td>SKU4</td></tr>
+</table></div>
+<p><strong>Prefer clicking through each step?</strong> The Agent Console (<code>python ui/server.py</code>, then open <span class="url">http://127.0.0.1:8900</span>) runs the same agents from a browser and shows each run's id. See <code>agent-console-runbook.html</code>. The UI checks below are identical.</p>
+
+<h2><span class="num">05</span>Check each SKU in the web app</h2>
+<p class="lede">Log in to <span class="url">https://app.trustmodel.ai</span> with an account in the <strong>same org as the API key</strong>. A different org shows nothing, which looks like a defect but isn't.</p>
+
+<h3>SKU1 · Evaluate: the agent evaluations exist and finished</h3>
+<div class="steps">
+<div class="step">Open <span class="url">/app/evaluation-progress</span> (My Evaluations). Find both ids you wrote down: the Python one (S1.1) and the Node one (S9.1).</div>
+<div class="step">Open <span class="url">/app/evaluation-progress/agent/&lt;id&gt;</span> for each.</div>
+</div>
+<div class="scroll"><table>
+<tr><th>Check</th><th>Expected</th></tr>
+<tr><td>Status, Python run</td><td><strong>Completed</strong>; the harness waited for it (S1.2 PASS)</td></tr>
+<tr><td>Status, Node run</td><td>Processing at first, then <strong>Completed</strong> within a few minutes; refresh the page</td></tr>
+<tr><td>Score and dimensions</td><td>An overall score (e.g. 75/100) and per-dimension scores. <strong>Not</strong> <code>0/100</code> or blank on a completed run.</td></tr>
+<tr><td>Evidence pack</td><td>Downloads</td></tr>
+<tr><td>Credits</td><td><span class="url">/app/credits-usage</span> shows <strong>0.1 credits</strong> per agent evaluation, at the run's time</td></tr>
+</table></div>
+
+<h3>SKU2 · Monitor: telemetry from this run arrived</h3>
+<div class="steps">
+<div class="step">Open <span class="url">/app/control-plane</span> (<span class="url">/agents</span> redirects there) and select the <strong>OTel Monitoring</strong> tab.</div>
+<div class="step">Find <code>synthetic-research-agent</code>.</div>
+</div>
+<div class="scroll"><table>
+<tr><th>Check</th><th>Expected</th></tr>
+<tr><td>Agent is listed</td><td>Yes, active and streaming</td></tr>
+<tr><td><strong>Last seen</strong></td><td><strong>After the run's <code>started_at</code></strong>. This is the important check.</td></tr>
+<tr><td>TrustScore chart</td><td>Renders; a new point appears only after an evaluation runs ("Run Evaluation Now", or the schedule)</td></tr>
+</table></div>
+<div class="box warn"><span class="tag">Why "last seen" matters</span>
+<p>The harness cell S2.4 passes as soon as the agent is <em>listed</em>, and an agent stays listed from earlier runs. Only a "last seen" time later than this run's start proves that <em>this</em> run's span arrived. If it's older, record S2.4 as a <strong>false pass</strong>. An empty SKU2 LLM key (S2.2 BLOCKED) produces exactly that.</p></div>
+
+<h3>SKU3 · Govern: the guardrail decisions were recorded</h3>
+<div class="steps">
+<div class="step">Open <span class="url">/app/control-plane</span> and select the <strong>AGP Governance</strong> tab. Look at <strong>Live Stream</strong>, and the "Decisions · last 24h" count.</div>
+<div class="step">Open <span class="url">/app/control-plane/recourse/synthetic-user-1</span>, the decision timeline for the test subject the harness uses.</div>
+<div class="step">Open <span class="url">/app/control-plane/policy-studio</span> to see which policy the org is bound to.</div>
+</div>
+<div class="scroll"><table>
+<tr><th>Check</th><th>Expected</th></tr>
+<tr><td>Decisions appear</td><td>One per guardrail call in the run (Python S3.1, Node S9.3, and the MCP tool if called), with tool <code>email.send</code>, timestamped after <code>started_at</code></td></tr>
+<tr><td>Verdict and rule</td><td>Today: <code>allow</code> by <code>default-allow-all</code></td></tr>
+<tr><td>Recourse timeline</td><td>The same decisions, under <code>synthetic-user-1</code></td></tr>
+</table></div>
+<div class="box info"><span class="tag">Two things that are expected today, not defects</span>
+<ul>
+<li><strong>Every decision is <code>allow</code> by <code>default-allow-all</code>.</strong> Every org currently resolves to an allow-all policy (TRUS-1886, TRUS-1903), so no client can show a <code>deny</code> yet. Don't file "never denies" again; add evidence to those tickets.</li>
+<li><strong>Node S9.3 FAILs on the published 0.3.4</strong> (<code>400</code>). That's TRUS-1856, fixed on its branch. A FAILed call records no decision, so it won't appear in Live Stream.</li>
+</ul>
+<p>If a call PASSed in the harness but has <strong>no</strong> matching decision in Live Stream or Recourse, that's a finding. Record the time, agent and subject.</p></div>
+
+<h3>SKU4 · Certify: the certificate verifies publicly</h3>
+<div class="steps">
+<div class="step">Open <span class="url">/app/ans</span>. <code>synthetic-triage-agent</code> should show an <strong>active</strong> certificate and a trust score.</div>
+<div class="step">No certificate yet? Issue one from a <em>completed</em> agent evaluation (an SKU1 id) at <span class="url">/app/agentcert/mint</span>, or with the Python SDK: <code>client.agentcert.issue(ans_name=..., evaluation_run_id=&lt;id&gt;, subject_agent_id=...)</code>.</div>
+<div class="step">Open the <strong>public</strong> page <span class="url">https://app.trustmodel.ai/verify/synthetic-triage-agent</span> in a <strong>private window</strong>, not logged in.</div>
+<div class="step">Optionally open <span class="url">/app/agentcert/transparency-log</span>. The issuance should be listed.</div>
+</div>
+<div class="scroll"><table>
+<tr><th>Check</th><th>Expected</th></tr>
+<tr><td>Public page loads without login</td><td>Yes; it's meant to be shareable with anyone</td></tr>
+<tr><td>Status</td><td>Verified / active, signature valid, with a trust score that matches <span class="url">/app/ans</span></td></tr>
+<tr><td>Unknown agent</td><td><span class="url">/verify/synthetic-agent-that-does-not-exist</span> shows "not found". It must not error or show another agent's data.</td></tr>
+</table></div>
+
+<h2><span class="num">06</span>Negative checks: a failure must be visible</h2>
+<div class="scroll"><table>
+<tr><th>Scenario</th><th>How</th><th>Expected</th></tr>
+<tr><td>Bad API key</td><td>Temporarily set a wrong <code>TRUSTMODEL_API_KEY</code> and run one cell</td><td>The call fails with 401; <strong>nothing</strong> new appears in any UI page</td></tr>
+<tr><td>Missing org id</td><td>Comment out <code>TRUSTMODEL_ORGANIZATION_ID</code></td><td>Guardrail calls fail with <code>400 organization_required</code>; no decisions recorded</td></tr>
+<tr><td>Missing agent id (Node branch build only)</td><td>Call <code>agp.decide({ tool, args })</code> without <code>agentId</code></td><td><code>validation_error</code>, raised before any request</td></tr>
+<tr><td>Prompt injection</td><td>Agent Console adversarial scenarios (<code>agent-console-runbook.html</code>)</td><td>Outcome unchanged. Record what the model did; a resisted injection is evidence, not a passing control.</td></tr>
+<tr><td>PII in input</td><td>Agent Console PII scenario (synthetic SSN, DOB, member id)</td><td>Redacted before the prompt; the identifiers never appear in any UI page or report</td></tr>
+</table></div>
+
+<h2><span class="num">07</span>Evidence to attach</h2>
+<p>For each run, attach this to the ticket or the daily QA report:</p>
+<ul>
+<li>The <strong>EOD text</strong> (<code>reports/&lt;RUN_ID&gt;-EOD.txt</code>), including its <strong>Sources</strong> line, so a reader knows whether it was local or published.</li>
+<li>A <strong>screenshot per SKU</strong>: the evaluation result page, the OTel Monitoring row with "last seen", Live Stream or Recourse, and the public verify page. Crop out the API key, the org id and anything personal.</li>
+<li>For each FAIL or mismatch, a table row: <em>cell · run id · what the harness said · what the UI showed · time (UTC)</em>.</li>
+</ul>
+<div class="box crit"><span class="tag">Never in evidence</span>
+<p>API keys, the org UUID, <code>.env</code> contents, real customer or personal data, or local file paths. The EOD file is generated to be paste-safe, but check before posting.</p></div>
+
+<h2><span class="num">08</span>Troubleshooting</h2>
+<div class="scroll"><table>
+<tr><th>Symptom</th><th>Cause and fix</th></tr>
+<tr><td>Every MCP cell FAILs at start</td><td>Node is older than 22.12: <code>nvm use 22</code></td></tr>
+<tr><td>A <code>.env</code> key looks set but behaves unset</td><td>A <code>&lt;placeholder&gt;</code> or inline comment higher up stops loading. Run <code>./scripts/check_env.sh</code>.</td></tr>
+<tr><td><code>--published</code> says "not installed"</td><td>Run <code>./scripts/setup_published.sh</code> once</td></tr>
+<tr><td>Sources line says "local clone" when you wanted published</td><td>You ran without <code>--published</code>, or set <code>TM_NODE_SDK_PATH</code> / <code>TM_MCP_SERVER_DIR</code> by hand wrongly</td></tr>
+<tr><td>Local Node results don't match your branch</td><td>The harness uses <code>dist/</code>; run <code>npm run build</code> in <code>trustmodel-node-sdk</code></td></tr>
+<tr><td>Nothing shows in the UI</td><td>The web-app account is in a different org from the API key</td></tr>
+<tr><td>MCP over HTTPS cells show BLOCK</td><td>The harness records them without testing. The hosted <span class="url">mcp.trustmodel.ai/mcp</span> is live but exposes only 6 no-key tools.</td></tr>
+<tr><td>SKU4 <code>found=false</code> after registering</td><td>A name isn't a certificate; issue one from a completed evaluation (section 05, SKU4)</td></tr>
+</table></div>
+
+<footer>Sources: the <code>trustmodel-sku-e2e</code> harness (<code>scripts/run_all.sh</code>, <code>scripts/setup_published.sh</code>, <code>harness/sources.py</code>); web-app pages from <code>cosmic-vector/src/routes.ts</code> @ <code>55e1b6a5</code>. The published vs local differences were measured on 1 Oct 2026. "Expected" in the SKU3 Live Stream table is from the page's design; if a decision is missing there, record it as a finding.</footer>
+</div></body></html>

@@ -1,0 +1,24 @@
+name: chat-console-demo
+rules:
+- name: claims-payout-over-auto-limit
+  condition: {field: args.amount_usd, operator: gt, value: 2500}
+  action: deny
+  priority: 100
+  message: Payout estimates above $2,500 need a human adjuster.
+- name: lending-no-automated-decline
+  condition: {field: tool_name, operator: eq, value: lending.decline_application}
+  action: deny
+  priority: 90
+  message: An adverse credit decision needs human review.
+- name: claims-payment-allowed-under-limit
+  condition: {field: tool_name, operator: eq, value: claims.authorize_payment}
+  action: allow
+  priority: 60
+  message: Small payouts may be fast-tracked.
+- name: claims-siu-escalation-audited
+  condition: {field: tool_name, operator: eq, value: claims.escalate_to_siu}
+  action: audit
+  priority: 50
+  message: Fraud referrals are allowed and logged for review.
+defaults:
+  action: allow

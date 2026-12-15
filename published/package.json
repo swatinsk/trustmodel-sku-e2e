@@ -1,0 +1,16 @@
+{
+  "name": "published",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@trustmodel/mcp-server": "^0.2.1",
+    "@trustmodel/sdk": "^0.3.4"
+  }
+}

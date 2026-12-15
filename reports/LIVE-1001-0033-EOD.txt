@@ -1,0 +1,43 @@
+TrustModel EOD - SDK + MCP lane
+Run: LIVE-1001-0033   SDK: 3.7.0   Status: RED
+Base URL: https://api.trustmodel.ai   Edge configured: False
+Node SDK: 0.3.4
+
+MATRIX
+                  Py-HTTPS    Py-edge     Node-HTTPS  Node-edge   MCP-stdio   MCP-HTTPS   
+------------------------------------------------------------------------------------------
+SKU1 Eval         PASS        N/A         PASS        N/A         PASS        BLOCK       
+SKU2 Monitor      PASS        N/A         PASS        N/A         PASS        BLOCK       
+SKU3 Govern       PASS        BLOCK       FAIL        BLOCK       PASS        BLOCK       
+SKU4 AgentCert    PASS        N/A         N/A         N/A         PASS        BLOCK       
+
+Legend: PASS ok | FAIL broken | BLOCK someone must fix | N/A path does not exist
+
+RED CELLS (7)
+  Cell      Test    Owner     ETA           Ticket
+  SKU3      S3.3    Jayesh    <needed>      TRUS-1156
+      TRUSTMODEL_EDGE_URL is unset. Runbook S3.0 is unresolved: confirm whether the demo edge is the AGP Edge that AgentFoundry installs or the TRUS-1156 si
+  SKU3      S9.3    Swati     <needed>      -
+      TrustModelError: TrustModel API returned 400 Bad Request
+  SKU3      S9.3    Jayesh    <needed>      TRUS-1156
+      TRUSTMODEL_EDGE_URL is not set — runbook S3.0 is unresolved
+  SKU1      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU2      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU3      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU4      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+
+N/A - STATED SO NOBODY RE-CHASES THEM
+  SKU1 Eval x edge: agentic.py has no edge code path -- Aurora HTTPS only. Architectural, not a defect.
+  SKU2 Monitor x edge: agentic.py has no edge code path -- Aurora HTTPS only.
+  SKU4 AgentCert x edge: agentcert.py has no edge code path -- Aurora HTTPS only.
+  SKU1 Eval x node-edge: endpoints/evaluations.ts has no edge path — Aurora HTTPS only.
+  SKU2 Monitor x node-edge: endpoints/agentic.ts has no edge path — Aurora HTTPS only.
+  SKU4 AgentCert x node-https: the Node SDK exposes no AgentCert surface — src/endpoints/ has only evaluations, agentic and credits. SKU4 is not implem
+  SKU4 AgentCert x node-edge: the Node SDK exposes no AgentCert surface — src/endpoints/ has only evaluations, agentic and credits. SKU4 is not implem
+
+Note: this file is generated. Strip nothing else, but do not paste
+local paths or key material into the channel.

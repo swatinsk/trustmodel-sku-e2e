@@ -1,0 +1,709 @@
+<title>SDK &amp; MCP Test Runbook</title>
+<style>
+:root{
+  --ink:#16181d;--ink-2:#4a5058;--ink-3:#7b828c;
+  --ground:#faf9f7;--card:#fff;--line:#e3e1dc;--line-2:#f0eeea;
+  --accent:#1f5f4f;--accent-soft:#e8f0ed;
+  --red:#a3312a;--red-soft:#fbeceb;
+  --amber:#8a6014;--amber-soft:#fcf3e2;
+  --green:#1f6b45;--green-soft:#e9f3ed;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#eceae6;--ink-2:#b3b8bf;--ink-3:#848a93;
+  --ground:#14161a;--card:#1c1f24;--line:#2e3238;--line-2:#23262b;
+  --accent:#6dbfa4;--accent-soft:#1b2a26;
+  --red:#e8897f;--red-soft:#2c1c1b;
+  --amber:#d9ab5c;--amber-soft:#2a2418;
+  --green:#74c295;--green-soft:#17251d;}}
+:root[data-theme="dark"]{
+  --ink:#eceae6;--ink-2:#b3b8bf;--ink-3:#848a93;
+  --ground:#14161a;--card:#1c1f24;--line:#2e3238;--line-2:#23262b;
+  --accent:#6dbfa4;--accent-soft:#1b2a26;
+  --red:#e8897f;--red-soft:#2c1c1b;
+  --amber:#d9ab5c;--amber-soft:#2a2418;
+  --green:#74c295;--green-soft:#17251d;}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:15px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding-block:40px;padding-left:20px;padding-right:20px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+.eyebrow{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+h1{font-size:31px;line-height:1.14;margin:0 0 8px;letter-spacing:-.022em;text-wrap:balance}
+.sub{color:var(--ink-2);margin:0;font-size:15px}
+h2{font-size:19px;margin:0 0 6px;letter-spacing:-.012em}
+h3{font-size:15px;margin:22px 0 8px;font-weight:650}
+.lede{color:var(--ink-2);font-size:14px;margin:0 0 16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px}
+section.flat{background:transparent;border:0;padding:0}
+.alert{border-left:3px solid var(--red);background:var(--red-soft)}
+.alert h2{color:var(--red)}
+.ok{border-left:3px solid var(--green);background:var(--green-soft)}
+.ok h2{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+code{font-family:var(--mono);font-size:.88em;background:var(--line-2);padding:1px 5px;border-radius:3px}
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.55;background:var(--line-2);border:1px solid var(--line);border-radius:7px;padding:14px;overflow-x:auto;margin:10px 0}
+pre code{background:none;padding:0;font-size:inherit}
+.pill{display:inline-block;padding:2px 7px;border-radius:4px;font:600 11px/1.5 var(--mono);white-space:nowrap}
+.p-red{background:var(--red-soft);color:var(--red)}
+.p-amber{background:var(--amber-soft);color:var(--amber)}
+.p-green{background:var(--green-soft);color:var(--green)}
+.p-grey{background:var(--line);color:var(--ink-2)}
+.tid{font:700 12px/1 var(--mono);color:var(--accent);letter-spacing:.04em}
+ul,ol{margin:0;padding-left:21px}
+li{margin-bottom:7px}
+li:last-child{margin-bottom:0}
+.test{border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px;background:var(--card)}
+.test:last-child{margin-bottom:0}
+.test .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.test .nm{font-weight:650;font-size:14.5px}
+.test dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:13.5px}
+.test dt{font:600 10.5px/1.7 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.test dd{margin:0}
+.test dd ol,.test dd ul{padding-left:18px}
+@media (max-width:620px){.test dl{grid-template-columns:1fr;gap:2px}.test dt{margin-top:8px}}
+footer{color:var(--ink-3);font-size:12.5px;border-top:1px solid var(--line);padding-top:16px}
+.note{color:var(--ink-2);font-size:13.5px}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Runbook · Sprint Sept 28 – Oct 2 · Stanford week</div>
+  <h1>SDK &amp; MCP Test Runbook</h1>
+  <p class="sub">Every test for the SKU&nbsp;×&nbsp;transport matrix, written to be run start to finish by one person.
+  Freeze <strong>Wed 30 EOD</strong> · demos <strong>Thu Oct 1</strong>.</p>
+</header>
+
+<section class="alert">
+  <h2>Read this before you run anything — the matrix cannot go all-green</h2>
+  <p class="lede" style="color:inherit">Not because something is broken. Because <strong>three of its cells describe a transport that does not exist in the SDK</strong>, by design.</p>
+  <p class="note">I grepped every endpoint module. The edge transport is referenced in exactly two files: <code>endpoints/guardrails.py</code> and <code>endpoints/_runtime_transport.py</code>. The count of <code>edge</code> references elsewhere:</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Endpoint module</th><th>SKU</th><th>Edge references</th><th>Meaning</th></tr>
+    <tr><td><code>guardrails.py</code></td><td>SKU3 Govern</td><td class="tid">yes</td><td><code>decide()</code> tries Edge first, falls back to Aurora</td></tr>
+    <tr><td><code>evaluations.py</code></td><td>SKU1 Eval</td><td class="tid">0</td><td>Aurora HTTPS only</td></tr>
+    <tr><td><code>agentic.py</code></td><td>SKU2 Monitor</td><td class="tid">0</td><td>Aurora HTTPS only</td></tr>
+    <tr><td><code>agentcert.py</code></td><td>SKU4 AgentCert</td><td class="tid">0</td><td>Aurora HTTPS only</td></tr>
+  </table>
+  </div>
+  <p class="note"><strong>So "{eval, monitor, govern, agentcert} × {edge, HTTPS}" has three cells that are N/A by architecture, not red.</strong> Only <code>guardrails.decide()</code> has two transports. Report those three as <span class="pill p-grey">N/A</span> with this reason attached — if you mark them red, Karl will chase a bug that isn't there; if you mark them green, you are claiming a path that does not exist.</p>
+  <p class="note"><strong>Raise this at Tuesday standup, before you fill a cell.</strong> It is a 10-minute conversation today and a demo-morning surprise on Thursday.</p>
+</section>
+
+<section class="ok">
+  <h2>Correction to yesterday's endpoint probe</h2>
+  <p class="note" style="margin:0">I reported <code>/v1/verify</code> as 404. That was my probe being wrong, not the service: the route needs an agent segment. <code>GET /v1/verify/&lt;agent&gt;/</code> returns <strong>200</strong>. The public AgentCert verify endpoint is live. <code>/api/ans/</code> and <code>/api/trust-index/</code> are still unconfirmed — test <span class="tid">S8</span> settles them.</p>
+</section>
+
+<section>
+  <h2>0 · Before you start</h2>
+  <p class="lede">Do this once. Every later test assumes it.</p>
+
+  <h3>0.1 — What you need in hand</h3>
+  <div class="scroll">
+  <table>
+    <tr><th>Item</th><th>Where it comes from</th><th>Used by</th></tr>
+    <tr><td>A <strong>non-production</strong> TrustModel API key</td><td>CS-Admin, or your own org. Never a customer's.</td><td>All cloud tests</td></tr>
+    <tr><td>An agent id / ANS name with a live cert</td><td>Ankit — he owns the XSPAN chain and needs one for his own demo</td><td>S4, S8</td></tr>
+    <tr><td>Edge sidecar URL</td><td><strong>Unresolved — see S3.0.</strong> Ask Jayesh which edge the demo runs.</td><td>S3 edge arm</td></tr>
+    <tr><td>Python 3.9+, Node 22.23.3</td><td>Already on this machine</td><td>All</td></tr>
+  </table>
+  </div>
+
+  <h3>0.2 — Set up a clean shell</h3>
+  <p class="note">Use one terminal for the whole run so the environment stays identical between tests. Set the key as an env var — do not paste it into a file you might later share.</p>
+<pre><code>export TRUSTMODEL_API_KEY='tm-...'          # your non-prod key
+export TRUSTMODEL_BASE_URL='https://api.trustmodel.ai'
+export TM_RUN_ID="run-$(date +%Y%m%d-%H%M)"  # tag every artifact with this
+
+cd ~/Workspace/trustmodel-python-sdk
+poetry install
+poetry run python -c "import trustmodel; print(trustmodel.__version__)"</code></pre>
+  <p class="note"><strong>Record the version it prints.</strong> The EOD report needs it — "the matrix was green" means nothing without saying green on <em>what</em>.</p>
+
+  <h3>0.3 — Make a scratch folder for evidence</h3>
+<pre><code>mkdir -p ~/Workspace/artifacts/demo-evidence/$TM_RUN_ID
+cd ~/Workspace/artifacts/demo-evidence/$TM_RUN_ID</code></pre>
+  <p class="note">Every test below says what evidence to drop here. Screenshots and saved JSON are what make a green cell defensible on Thursday morning.</p>
+</section>
+
+<section>
+  <h2>1 · How tests are identified</h2>
+  <p class="lede">Every matrix cell maps to exactly one test ID, so a red cell in the EOD report points at a reproducible step rather than a feeling.</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Suite</th><th>Covers</th><th>IDs</th></tr>
+    <tr><td><span class="tid">S0</span></td><td>Environment smoke — do the hosts even answer</td><td>S0.1 – S0.3</td></tr>
+    <tr><td><span class="tid">S1</span></td><td>Python · SKU1 Eval</td><td>S1.1 – S1.4</td></tr>
+    <tr><td><span class="tid">S2</span></td><td>Python · SKU2 Monitor + OTel export</td><td>S2.1 – S2.3</td></tr>
+    <tr><td><span class="tid">S3</span></td><td>Python · SKU3 Govern — <strong>the only two-transport SKU</strong></td><td>S3.0 – S3.4</td></tr>
+    <tr><td><span class="tid">S4</span></td><td>Python · SKU4 AgentCert</td><td>S4.1 – S4.3</td></tr>
+    <tr><td><span class="tid">S5</span></td><td>MCP server over stdio — all four SKUs</td><td>S5.1 – S5.6</td></tr>
+    <tr><td><span class="tid">S6</span></td><td>MCP over streamable-HTTP</td><td>S6.1 <span class="pill p-red">blocked</span></td></tr>
+    <tr><td><span class="tid">S9</span></td><td>Node SDK (<code>@trustmodel/sdk</code> 0.3.4) — 3 of 4 SKUs, with a real edge path</td><td>S9.1 – S9.4</td></tr>
+    <tr><td><span class="tid">S8</span></td><td>ANS + Trust Index demo gate (with Jayesh)</td><td>S8.1 – S8.3</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>2 · The blank test template</h2>
+  <p class="lede">Copy this for any test you add. Same shape as every test below.</p>
+<pre><code>Test ID:       S_._
+Name:
+Owner:         Swati
+SKU / client / transport:
+
+Preconditions:
+  -
+
+Steps:
+  1.
+  2.
+
+Expected result:
+  -
+
+Actual result:
+Status:        PASS / FAIL / BLOCKED / N-A
+Evidence:      &lt;filename in demo-evidence/$TM_RUN_ID/&gt;
+If red — owner: ______   ETA: ______   Escalated to Karl: Y/N</code></pre>
+  <p class="note"><strong>BLOCKED and N-A are not the same.</strong> BLOCKED = should work, doesn't, someone must fix it. N-A = the path does not exist by design. Karl needs to be able to tell those apart at a glance.</p>
+</section>
+
+<section class="flat">
+  <h2>3 · The tests</h2>
+  <p class="lede">Run them in order. Later suites assume earlier ones passed.</p>
+</section>
+
+<section>
+  <h3 style="margin-top:0">S0 — Environment smoke</h3>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S0.1</span><span class="nm">Demo hosts answer</span><span class="pill p-grey">2 min</span></div>
+    <dl>
+      <dt>Precond</dt><dd>Network access. No credentials needed.</dd>
+      <dt>Steps</dt><dd><pre><code>for h in api.trustmodel.ai app.trustmodel.ai mcp.trustmodel.ai; do
+  printf "%-26s %s\n" "$h" \
+    "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://$h/)"
+done | tee s0-1-hosts.txt</code></pre></dd>
+      <dt>Expected</dt><dd><code>api</code> → 200 · <code>app</code> → 200 · <code>mcp</code> → 404 <em>(known — see S6.1)</em></dd>
+      <dt>If red</dt><dd>Any non-200 on api/app is <strong>Jayesh, immediately</strong> — that is a cloud-reliability P0, not yours.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S0.2</span><span class="nm">Key authenticates</span><span class="pill p-grey">2 min</span></div>
+    <dl>
+      <dt>Precond</dt><dd>0.2 done.</dd>
+      <dt>Steps</dt><dd><pre><code>poetry run python - &lt;&lt;'PY' | tee s0-2-auth.txt
+import os, trustmodel
+c = trustmodel.TrustModelClient(
+    api_key=os.environ["TRUSTMODEL_API_KEY"],
+    base_url=os.environ["TRUSTMODEL_BASE_URL"],
+)
+print("credits:", c.credits.get_balance())
+PY</code></pre></dd>
+      <dt>Expected</dt><dd>A balance prints. No <code>AuthenticationError</code>.</dd>
+      <dt>If red</dt><dd>401 → wrong/expired key, fix before continuing. 5xx → Jayesh.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S0.3</span><span class="nm">Local suites are green before you trust any result</span><span class="pill p-grey">5 min</span></div>
+    <dl>
+      <dt>Why</dt><dd>If the installed SDK is already failing its own tests, a red cloud cell tells you nothing about the cloud.</dd>
+      <dt>Steps</dt><dd><pre><code>cd ~/Workspace/trustmodel-python-sdk && poetry run pytest -q | tail -3
+cd ~/Workspace/trustmodel-mcp-server && npm ci &amp;&amp; npm test 2>&amp;1 | tail -5</code></pre></dd>
+      <dt>Expected</dt><dd>Python: all pass (last known good — <strong>264 passed, 25 skipped, 88.91% coverage</strong>).<br>MCP: <strong>6/6 pass</strong> on Node 22.</dd>
+      <dt>If red</dt><dd>Stop. Fix or report before running any cloud test — everything downstream is uninterpretable.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h3 style="margin-top:0">S1 — Python · SKU1 Eval <span class="pill p-green">HTTPS only</span></h3>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S1.1</span><span class="nm">Create a standard evaluation</span></div>
+    <dl>
+      <dt>Precond</dt><dd>S0.2 passed. Credits available.</dd>
+      <dt>Steps</dt><dd><pre><code>poetry run python - &lt;&lt;'PY' | tee s1-1-create.txt
+import os, json, trustmodel
+c = trustmodel.TrustModelClient(api_key=os.environ["TRUSTMODEL_API_KEY"],
+                                base_url=os.environ["TRUSTMODEL_BASE_URL"])
+ev = c.evaluations.create(
+    model_identifier="gpt-4",
+    vendor_identifier="openai",
+    model_config_name=f"demo-smoke-{os.environ['TM_RUN_ID']}",
+)
+print(json.dumps({"id": ev.id, "status": ev.status}, default=str, indent=2))
+PY</code></pre></dd>
+      <dt>Expected</dt><dd>An integer <code>id</code>, and <code>status</code> in <code>processing</code> / <code>running</code>. <strong>Write the id down</strong> — S1.2–S1.4 need it.</dd>
+      <dt>Evidence</dt><dd><code>s1-1-create.txt</code></dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S1.2</span><span class="nm">Poll status, then fetch the result</span></div>
+    <dl>
+      <dt>Precond</dt><dd>S1.1 gave you an id. Export it: <code>export EV_ID=&lt;id&gt;</code></dd>
+      <dt>Steps</dt><dd><pre><code>poetry run python - &lt;&lt;'PY' | tee s1-2-result.txt
+import os, time, trustmodel
+c = trustmodel.TrustModelClient(api_key=os.environ["TRUSTMODEL_API_KEY"],
+                                base_url=os.environ["TRUSTMODEL_BASE_URL"])
+eid = int(os.environ["EV_ID"])
+for _ in range(60):                      # ~10 min ceiling
+    s = c.evaluations.get_status(eid)
+    print(s.get("status"), s.get("completion_percentage"), flush=True)
+    if s.get("status") in {"completed","failed","cancelled"}: break
+    time.sleep(10)
+print("RESULT:", c.evaluations.get_result(eid))
+PY</code></pre></dd>
+      <dt>Expected</dt><dd>Status advances and settles. <code>get_result()</code> returns an <code>EvaluationResult</code> — <strong>no raw pydantic error</strong>.</dd>
+      <dt>Watch for</dt><dd>A <code>ResponseParsingError</code> here means gateway/SDK status drift — the exact defect TRUS-1926 closed. Capture the full message; it names the field but never the value.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S1.3</span><span class="nm">Custom endpoint (BYO model) routes correctly</span></div>
+    <dl>
+      <dt>Why</dt><dd>This is the TRUS-1924 fix that merged last week. If it regressed, a custom-endpoint eval silently runs as a public-model eval.</dd>
+      <dt>Steps</dt><dd><pre><code>poetry run python - &lt;&lt;'PY' | tee s1-3-custom.txt
+import os, trustmodel
+c = trustmodel.TrustModelClient(api_key=os.environ["TRUSTMODEL_API_KEY"],
+                                base_url=os.environ["TRUSTMODEL_BASE_URL"])
+ev = c.evaluations.create_custom_endpoint(
+    api_endpoint="https://synthetic-endpoint.invalid/v1",
+    api_key="synthetic-not-a-real-key",
+    model_identifier="llama-3-70b",
+)
+print(ev.id, ev.status)
+PY</code></pre></dd>
+      <dt>Expected</dt><dd>Either an evaluation is created, <strong>or</strong> a clean 400 naming the reason. What must <em>not</em> happen: a success that quietly dropped <code>api_endpoint</code>.</dd>
+      <dt>Note</dt><dd>The endpoint is deliberately unreachable — you are testing dispatch, not the model. Never put a real vendor key here.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S1.4</span><span class="nm">Missing api_key on a custom endpoint is refused</span></div>
+    <dl>
+      <dt>Steps</dt><dd>Repeat S1.3 with <code>api_key=""</code>.</dd>
+      <dt>Expected</dt><dd>HTTP 400, code <code>custom_endpoint_requires_api_key</code>. A 500 or a silent success is a <strong>FAIL</strong>.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h3 style="margin-top:0">S2 — Python · SKU2 Monitor + OTel <span class="pill p-green">HTTPS only</span></h3>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S2.1</span><span class="nm">auto_init() wires up without throwing</span></div>
+    <dl>
+      <dt>Why</dt><dd>Sprint acceptance names <code>auto_init()</code> explicitly. It is written to swallow its own errors, so "it didn't crash" is <em>not</em> proof — check the return value.</dd>
+      <dt>Steps</dt><dd><pre><code>poetry run python - &lt;&lt;'PY' | tee s2-1-autoinit.txt
+import os
+from trustmodel.telemetry.auto_init import auto_init
+enabled = auto_init(
+    api_key=os.environ["TRUSTMODEL_API_KEY"],
+    agent_id="synthetic-demo-agent",
+    domain="general",
+    service_name="sprint-smoke",
+    environment="staging",
+    base_url=os.environ["TRUSTMODEL_BASE_URL"],
+)
+print("instrumentors enabled:", enabled)
+PY</code></pre></dd>
+      <dt>Expected</dt><dd>A <strong>non-empty list</strong> of instrumentor names. An empty list means nothing was instrumented — that is a <strong>FAIL</strong>, even though no exception was raised.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S2.2</span><span class="nm">A trace actually lands server-side</span></div>
+    <dl>
+      <dt>Why</dt><dd>S2.1 only proves the client side. "OTel export verified" means the span arrived.</dd>
+      <dt>Steps</dt><dd><ol>
+        <li>With S2.1 still active, make one instrumented LLM or HTTP call.</li>
+        <li>Wait 60s for the buffer to flush.</li>
+        <li>Confirm receipt — console telemetry view for <code>service_name="sprint-smoke"</code>, or ask Ankit to confirm from the gateway side.</li>
+      </ol></dd>
+      <dt>Expected</dt><dd>At least one span visible, tagged with your service name.</dd>
+      <dt>If red</dt><dd>Distinguish <em>not exported</em> (client) from <em>not ingested</em> (gateway) before assigning an owner. Gateway ingestion is Ankit.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S2.3</span><span class="nm">Agentic evaluation round-trip</span></div>
+    <dl>
+      <dt>Steps</dt><dd><pre><code>poetry run python -c "
+import os, trustmodel
+c = trustmodel.TrustModelClient(api_key=os.environ['TRUSTMODEL_API_KEY'],
+                                base_url=os.environ['TRUSTMODEL_BASE_URL'])
+print(c.agentic.get_pricing())
+print(c.agentic.list()[:3])
+" | tee s2-3-agentic.txt</code></pre></dd>
+      <dt>Expected</dt><dd>Pricing returns; list returns (possibly empty). Neither raises.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h3 style="margin-top:0">S3 — Python · SKU3 Govern <span class="pill p-amber">the only edge + HTTPS SKU</span></h3>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S3.0</span><span class="nm">Settle which edge you are testing — do this first</span><span class="pill p-red">blocker</span></div>
+    <dl>
+      <dt>Why</dt><dd>The SDK reads <code>TRUSTMODEL_EDGE_URL</code> (<code>client.py:52</code>), documented as a sidecar like <code>http://trustmodel-edge.default.svc.cluster.local:8080</code>. Building that sidecar is <strong>TRUS-1156 — unstarted, unassigned</strong>. But the AgentFoundry brief describes an "AGP Edge" that auto-installs. <strong>These may not be the same thing.</strong></dd>
+      <dt>Steps</dt><dd><ol>
+        <li>Ask Jayesh + Ankit, in the sprint channel: <em>"For Thursday, what exact URL does <code>TRUSTMODEL_EDGE_URL</code> point at? Is that the AGP Edge that AgentFoundry installs, or the TRUS-1156 sidecar that hasn't been built?"</em></li>
+        <li>Record the answer here before running S3.3.</li>
+      </ol></dd>
+      <dt>Expected</dt><dd>A reachable URL, or an explicit "there is no edge for Thursday".</dd>
+      <dt>If unanswered by Tue EOD</dt><dd>Mark the whole edge column <span class="pill p-amber">BLOCKED</span>, owner <strong>Jayesh</strong>, and escalate to Karl. Do not guess — a green edge column measured against the wrong edge is worse than a red one.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S3.1</span><span class="nm">decide() over direct HTTPS (no edge configured)</span></div>
+    <dl>
+      <dt>Steps</dt><dd><pre><code>poetry run python - &lt;&lt;'PY' | tee s3-1-https.txt
+import os, trustmodel
+c = trustmodel.TrustModelClient(api_key=os.environ["TRUSTMODEL_API_KEY"],
+                                base_url=os.environ["TRUSTMODEL_BASE_URL"])
+d = c.guardrails.decide(
+    tool="email.send",
+    args={"to": "synthetic@example.invalid", "body": "sprint smoke"},
+    subject="synthetic-user-1",
+    agent_id="synthetic-demo-agent",
+)
+print("decision:", d, "| source:", d.source)
+PY</code></pre></dd>
+      <dt>Expected</dt><dd>A <code>Decision</code>, and <strong><code>d.source == "aurora"</code></strong>. <code>agent_id</code> is required on this path — omitting it must raise <code>ValidationError</code>.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S3.2</span><span class="nm">Aurora path refuses a missing agent_id</span></div>
+    <dl>
+      <dt>Steps</dt><dd>Repeat S3.1 with <code>agent_id</code> omitted.</dd>
+      <dt>Expected</dt><dd><code>ValidationError</code> raised client-side. Silently succeeding is a <strong>FAIL</strong>.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S3.3</span><span class="nm">decide() over edge</span></div>
+    <dl>
+      <dt>Precond</dt><dd><strong>S3.0 answered</strong> with a reachable edge URL.</dd>
+      <dt>Steps</dt><dd><pre><code>export TRUSTMODEL_EDGE_URL='&lt;url from S3.0&gt;'
+poetry run python - &lt;&lt;'PY' | tee s3-3-edge.txt
+import os, trustmodel
+c = trustmodel.TrustModelClient(api_key=os.environ["TRUSTMODEL_API_KEY"],
+                                base_url=os.environ["TRUSTMODEL_BASE_URL"],
+                                edge_url=os.environ["TRUSTMODEL_EDGE_URL"])
+d = c.guardrails.decide(tool="email.send", args={"to":"synthetic@example.invalid"},
+                        subject="synthetic-user-1",
+                        subject_attrs={"role":"contractor"})
+print("decision:", d, "| source:", d.source)
+PY</code></pre></dd>
+      <dt>Expected</dt><dd><strong><code>d.source == "edge"</code></strong>. This is the single field that proves the edge column. <code>subject_attrs</code> is honoured on edge and dropped on Aurora.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S3.4</span><span class="nm">Edge failure falls back to Aurora</span></div>
+    <dl>
+      <dt>Why</dt><dd>Fail-open behaviour on a governance path. If a dead edge silently <em>allows</em> everything, that is a security defect, not a reliability one.</dd>
+      <dt>Steps</dt><dd>Set <code>TRUSTMODEL_EDGE_URL='http://127.0.0.1:9</code><code>' (nothing listening), rerun S3.3 <strong>with</strong> an api_key and <code>agent_id</code>.</dd>
+      <dt>Expected</dt><dd>A decision still returns with <code>source == "aurora"</code>. Then repeat with <strong>no</strong> api_key: it must <strong>raise</strong>, not return "allow". Record which it does — this one goes straight to Karl if it fails open.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h3 style="margin-top:0">S4 — Python · SKU4 AgentCert <span class="pill p-green">HTTPS only</span></h3>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S4.1</span><span class="nm">Public verify of a known-good cert</span></div>
+    <dl>
+      <dt>Precond</dt><dd>An agent id / ANS name with a live cert, from Ankit.</dd>
+      <dt>Steps</dt><dd><pre><code>poetry run python -c "
+import os, trustmodel
+c = trustmodel.TrustModelClient(api_key=os.environ['TRUSTMODEL_API_KEY'],
+                                base_url=os.environ['TRUSTMODEL_BASE_URL'])
+print(c.agentcert.verify('&lt;agent-from-ankit&gt;'))
+" | tee s4-1-verify.txt</code></pre></dd>
+      <dt>Expected</dt><dd><code>verified=True</code>, <code>found=True</code>.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S4.2</span><span class="nm">Unknown agent is a value, not an exception</span></div>
+    <dl>
+      <dt>Steps</dt><dd>Call <code>verify("synthetic-agent-does-not-exist")</code>.</dd>
+      <dt>Expected</dt><dd>Returns with <code>found=False</code>. Must <strong>not</strong> raise — the SDK maps 404 to a value deliberately. A raised <code>APIError</code> is a FAIL.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S4.3</span><span class="nm">The public URL renders in a browser</span></div>
+    <dl>
+      <dt>Why</dt><dd>Thursday's demo shows a browser, not a Python REPL.</dd>
+      <dt>Steps</dt><dd>Open <code>https://api.trustmodel.ai/v1/verify/&lt;agent&gt;/</code> in a clean private window (no session cookie).</dd>
+      <dt>Expected</dt><dd>Renders for an unauthenticated visitor. <strong>Screenshot it</strong> — this is the demo artifact.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h3 style="margin-top:0">S5 — MCP server over stdio <span class="pill p-green">the transport that works today</span></h3>
+  <p class="note">23 tools are registered. <code>trustmodel_evaluate_cots</code> and <code>trustmodel_evaluate_mcp_server</code> are <strong>deliberately not registered</strong> (backend endpoints missing) — do not report them as red.</p>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S5.1</span><span class="nm">Handshake + tool list</span></div>
+    <dl>
+      <dt>Steps</dt><dd><pre><code>cd ~/Workspace/trustmodel-mcp-server
+npm run verify:mcp-handshake 2>&amp;1 | tee ~/Workspace/artifacts/demo-evidence/$TM_RUN_ID/s5-1-handshake.txt</code></pre></dd>
+      <dt>Expected</dt><dd>Handshake completes; tools enumerate. Note the profile line — default exposes daily-driver tools only.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S5.2</span><span class="nm">All tools visible under the security profile</span></div>
+    <dl>
+      <dt>Steps</dt><dd><pre><code>TRUSTMODEL_PROFILE=security npm run verify:mcp-handshake 2>&amp;1 | tail -20</code></pre></dd>
+      <dt>Expected</dt><dd>Log line reads <code>profile: security (all tools)</code> and the count rises vs S5.1.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S5.3</span><span class="nm">SKU1 Eval over MCP</span></div>
+    <dl>
+      <dt>Tools</dt><dd><code>trustmodel_evaluate</code> · <code>trustmodel_score</code> · <code>trustmodel_evaluate_local</code></dd>
+      <dt>Steps</dt><dd><code>npm run smoke</code>, then from a connected MCP client call <code>trustmodel_evaluate_local</code> (no key needed) and <code>trustmodel_evaluate</code> (key needed).</dd>
+      <dt>Expected</dt><dd>Local returns a 10-dimension score offline. Cloud returns an evaluation id.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S5.4</span><span class="nm">SKU2 Monitor over MCP</span></div>
+    <dl>
+      <dt>Tools</dt><dd><code>trustmodel_trace_start</code> → <code>trustmodel_trace_step</code> → <code>trustmodel_trace_finalize</code></dd>
+      <dt>Steps</dt><dd>Call the three in order, then <code>trustmodel_score_agent</code> with the id returned by finalize.</dd>
+      <dt>Expected</dt><dd>Finalize uploads and auto-creates an evaluation run; the score call resolves it.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S5.5</span><span class="nm">SKU3 Govern over MCP</span></div>
+    <dl>
+      <dt>Tools</dt><dd><code>trustmodel_govern</code> (local policy pack) · <code>trustmodel_guardrails_check</code> (cloud)</dd>
+      <dt>Steps</dt><dd><pre><code>npm run verify:guardrails 2>&amp;1 | tail -20</code></pre>Then call both tools from a client, once with an allow-shaped and once with a deny-shaped request.</dd>
+      <dt>Expected</dt><dd>Allow and deny are <strong>distinguishable</strong>. If everything returns allow, treat it as a security finding, not a pass.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S5.6</span><span class="nm">SKU4 AgentCert over MCP</span></div>
+    <dl>
+      <dt>Tools</dt><dd><code>agentcert_issue</code> · <code>agentcert_verify</code></dd>
+      <dt>Steps</dt><dd><pre><code>npm run verify:agentcert 2>&amp;1 | tail -20</code></pre>Then <code>agentcert_verify</code> against Ankit's demo agent.</dd>
+      <dt>Expected</dt><dd>Verify matches what S4.1 returned through Python. <strong>A mismatch between the two clients is a real finding</strong> — same backend, same answer expected.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h3 style="margin-top:0">S6 — MCP over streamable-HTTP <span class="pill p-red">BLOCKED — not yours to fix</span></h3>
+  <div class="test">
+    <div class="hd"><span class="tid">S6.1</span><span class="nm">Hosted MCP responds over HTTPS</span></div>
+    <dl>
+      <dt>Status</dt><dd><span class="pill p-red">BLOCKED</span> — owner <strong>Karl</strong> (TRUS-1713), unstarted since 13 Aug.</dd>
+      <dt>Evidence</dt><dd><code>mcp.trustmodel.ai</code> → <strong>404</strong>; DNS points at the api host with nothing serving it. The repo has <strong>no</strong> <code>StreamableHTTPServerTransport</code>, no listener — it is stdio-only (<code>src/index.ts:712</code>).</dd>
+      <dt>Steps once unblocked</dt><dd><ol>
+        <li><code>curl -i https://mcp.trustmodel.ai/</code> → expect non-404.</li>
+        <li>Connect an MCP client over streamable-HTTP; confirm handshake.</li>
+        <li>Call one tool per SKU (S5.3–S5.6) over HTTP; compare against the stdio answers.</li>
+        <li>Send a request with <strong>no</strong> API key → expect 401, not a tool result.</li>
+      </ol></dd>
+      <dt>Report as</dt><dd>4 red cells (MCP × 4 SKUs over HTTPS), owner Karl, ETA <em>from Karl</em> — do not invent one.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h3 style="margin-top:0">S9 — Node SDK <span class="pill p-green">it exists — earlier note was wrong</span></h3>
+  <p class="note"><strong>Correction.</strong> I previously reported "no Node SDK repo exists". That was wrong: <code>pdxlab/trustmodel-node-sdk</code> is a private repo, <code>@trustmodel/sdk</code> <strong>0.3.4</strong>. I checked only the local workspace and concluded it did not exist rather than checking the org. The Node column is real and testable.</p>
+  <p class="note"><strong>Build it first</strong> — without <code>dist/</code> every Node cell reports BLOCKED:</p>
+  <pre><code>cd ~/Workspace/trustmodel-node-sdk &amp;&amp; npm ci &amp;&amp; npm run build</code></pre>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S9.1–9.2</span><span class="nm">Eval and Monitor over Node</span></div>
+    <dl>
+      <dt>Surface</dt><dd><code>client.evaluations</code> (SKU1) · <code>client.agentic</code> + <code>telemetry/autoInit</code> (SKU2)</dd>
+      <dt>Steps</dt><dd><pre><code>cd ~/Workspace/trustmodel-sku-e2e
+node node_probe/probe.mjs eval https
+node node_probe/probe.mjs monitor https</code></pre></dd>
+      <dt>Expected</dt><dd>One JSON line each, <code>status: "PASS"</code>. Over <strong>edge</strong> both report <code>N/A</code> — same as Python, neither endpoint has an edge path.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S9.3</span><span class="nm">Govern over Node — edge AND HTTPS</span><span class="pill p-amber">read the gaps below</span></div>
+    <dl>
+      <dt>Why it matters</dt><dd>Node's <code>src/agp/index.ts</code> genuinely routes Edge first then falls back to Aurora — commented "parity with the Python". So this is a real two-transport cell, not a stub.</dd>
+      <dt>Steps</dt><dd><pre><code>node node_probe/probe.mjs govern https
+TRUSTMODEL_EDGE_URL=&lt;from S3.0&gt; node node_probe/probe.mjs govern edge</code></pre></dd>
+      <dt>Expected</dt><dd>A verdict returns. <strong>You cannot assert on the transport</strong> — see gap 1.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S9.4</span><span class="nm">AgentCert over Node</span><span class="pill p-grey">N/A — not implemented</span></div>
+    <dl>
+      <dt>Finding</dt><dd><code>src/endpoints/</code> contains <strong>only</strong> <code>evaluations.ts</code>, <code>agentic.ts</code> and <code>credits.ts</code>. There is no AgentCert surface in the Node SDK at all.</dd>
+      <dt>Report as</dt><dd><span class="pill p-grey">N/A</span> — a capability gap for the backlog, not a red cell. Nothing is broken.</dd>
+    </dl>
+  </div>
+
+  <h3>Three parity gaps — raise these, they are real</h3>
+  <p class="note">All read from source in both repos. The harness reports them; it does not fix them.</p>
+
+  <div class="test">
+    <div class="hd"><span class="tid">GAP 1</span><span class="nm">Node's <code>Decision</code> has no <code>source</code> field</span></div>
+    <dl>
+      <dt>Detail</dt><dd>Python declares <code>source: str</code> — <code>"edge"</code> or <code>"aurora"</code> — which is <strong>the</strong> field this whole runbook uses to prove which transport served a call. Node's <code>Decision</code> interface declares <code>verdict</code>, <code>rule_id</code>, <code>reason</code>, <code>redactions</code> and an index signature, but no <code>source</code>.</dd>
+      <dt>Consequence</dt><dd>On Node you <strong>cannot distinguish an edge-served decision from an Aurora fallback</strong>. The probe prints <code>source=(not reported)</code> rather than guessing. Test S9.3's edge cell is therefore weaker evidence than S3.3's — say so in the EOD report rather than marking them equivalent.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">GAP 2</span><span class="nm">Three verdict vocabularies, none matching</span><span class="pill p-red">contract drift</span></div>
+    <dl>
+      <dt>Detail</dt><dd>
+        <table style="margin:6px 0">
+          <tr><th>Source</th><th>Declared verdicts</th></tr>
+          <tr><td>Python <code>Decision</code></td><td><code>allow</code> · <code>deny</code> · <code>redact</code></td></tr>
+          <tr><td>Node <code>Decision</code></td><td><code>allow</code> · <code>block</code> · <code>challenge</code> · <code>string</code></td></tr>
+          <tr><td>Gateway <code>_RESTRICTIVE_ACTIONS</code><br><span class="mono" style="color:var(--ink-3)">agt_adapter/views.py:1218</span></td><td><code>deny</code> · <code>block</code> · <code>redact</code></td></tr>
+        </table>
+      </dd>
+      <dt>Consequence</dt><dd>A caller doing <code>if verdict === "deny"</code> behaves differently depending on which SDK it uses. Node's <code>| string</code> escape hatch means TypeScript compiles either way, so the compiler will not catch it. Same class of defect as TRUS-1926 (<code>EvaluationStatus</code> parity), different field.</dd>
+      <dt>Caveat</dt><dd>I read the gateway's <em>restrictive-action set</em>, not the serializer that emits the verdict. Someone should confirm the authoritative vocabulary from the response path before filing — I am confident the three disagree, not which one is right.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">GAP 3</span><span class="nm">Node skips Aurora when failing open</span><span class="pill p-red">security-relevant</span></div>
+    <dl>
+      <dt>Detail</dt><dd><pre><code>Python   edge fails -> try Aurora -> if that fails too -> fail_mode decides
+Node     edge fails -> if failMode === "open" -> return allow IMMEDIATELY
+                                                 (Aurora never consulted)</code></pre></dd>
+      <dt>Consequence</dt><dd>On Node with <code>failMode: "open"</code>, a transient edge blip becomes an unconditional <strong>allow</strong> while a perfectly healthy Aurora sits unused. Python would have gotten a real answer. Both default to <code>closed</code>, so this only bites when someone opts in — which is exactly when a surprise is least welcome.</dd>
+      <dt>Also</dt><dd>Node's <code>decide()</code> body has <strong>no <code>subject_attrs</code></strong> at all, so attribute-based policies ("contractors may not…") cannot be expressed through the Node SDK.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h3 style="margin-top:0">S8 — ANS + Trust Index demo gate <span class="pill p-amber">co-owned with Jayesh</span></h3>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S8.1</span><span class="nm">Find the real routes</span></div>
+    <dl>
+      <dt>Why</dt><dd><code>/api/ans/</code> and <code>/api/trust-index/</code> both 404 unauthenticated. Most likely wrong paths, not a broken service — but unconfirmed.</dd>
+      <dt>Steps</dt><dd>Ask Jayesh for the exact ANS list and Trust Index paths, then: <pre><code>curl -s -o /dev/null -w '%{http_code}\n' https://api.trustmodel.ai&lt;path&gt;</code></pre></dd>
+      <dt>Expected</dt><dd>Both documented and reachable.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S8.2</span><span class="nm">Badge renders</span></div>
+    <dl>
+      <dt>Steps</dt><dd>Load the ANS list and Trust Index badge in a clean private window.</dd>
+      <dt>Expected</dt><dd>Renders unauthenticated. <strong>Screenshot</strong> — demo artifact.</dd>
+    </dl>
+  </div>
+
+  <div class="test">
+    <div class="hd"><span class="tid">S8.3</span><span class="nm">Contributor graph pre-scrolled</span></div>
+    <dl>
+      <dt>Steps</dt><dd>Open the contributor graph tab and leave it in demo position.</dd>
+      <dt>Expected</dt><dd>Matches the stage script. Confirm with Jayesh at dress rehearsal.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h2>4 · The matrix, corrected</h2>
+  <p class="lede">This is the shape to publish. It differs from the sprint plan's 4×2×3 because three SKUs have no edge transport in the SDK.</p>
+  <div class="scroll">
+  <table>
+    <tr><th>SKU</th><th>Py HTTPS</th><th>Py edge</th><th>Node HTTPS</th><th>Node edge</th><th>MCP stdio</th><th>MCP HTTPS</th></tr>
+    <tr><td><strong>Eval</strong> (SKU1)</td><td>S1.1–1.4</td><td><span class="pill p-grey">N/A design</span></td><td>S9.1</td><td><span class="pill p-grey">N/A design</span></td><td>S5.3</td><td><span class="pill p-red">S6.1 · Karl</span></td></tr>
+    <tr><td><strong>Monitor</strong> (SKU2)</td><td>S2.1–2.3</td><td><span class="pill p-grey">N/A design</span></td><td>S9.2</td><td><span class="pill p-grey">N/A design</span></td><td>S5.4</td><td><span class="pill p-red">S6.1 · Karl</span></td></tr>
+    <tr><td><strong>Govern</strong> (SKU3)</td><td>S3.1–3.2</td><td><span class="pill p-amber">S3.3–3.4 · pending S3.0</span></td><td>S9.3</td><td><span class="pill p-amber">S9.3 · weak evidence, GAP 1</span></td><td>S5.5</td><td><span class="pill p-red">S6.1 · Karl</span></td></tr>
+    <tr><td><strong>AgentCert</strong> (SKU4)</td><td>S4.1–4.3</td><td><span class="pill p-grey">N/A design</span></td><td colspan="2"><span class="pill p-grey">N/A — not implemented in Node</span></td><td>S5.6</td><td><span class="pill p-red">S6.1 · Karl</span></td></tr>
+  </table>
+  </div>
+  <p class="note"><strong>Honest totals:</strong> 11 cells genuinely testable · 2 pending S3.0 · 4 blocked on Karl (MCP-HTTPS) · 5 N/A by design · 2 N/A because Node has no AgentCert.</p>
+</section>
+
+<section>
+  <h2>5 · EOD report template</h2>
+  <p class="lede">Paste-ready for Karl. Sprint requires: the matrix, plus every red cell with owner and ETA.</p>
+<pre><code>TrustModel EOD — SDK + MCP lane
+Date: ____   Owner: Swati   SDK version tested: ____   Run id: ____
+
+STATUS: 🟢 / 🟡 / 🔴
+
+MATRIX
+                 Py-HTTPS  Py-edge  Node-HTTPS  Node-edge  MCP-stdio  MCP-HTTPS
+Eval (SKU1)      __        N/A      __          N/A        __         🔴
+Monitor (SKU2)   __        N/A      __          N/A        __         🔴
+Govern (SKU3)    __        __       __          __         __         🔴
+AgentCert (SKU4) __        N/A      N/A         N/A        __         🔴
+
+Legend: 🟢 pass · 🟡 pass with caveat · 🔴 fail/blocked
+        N/A = path does not exist by design or is not built (not a failure)
+
+RED CELLS
+  Cell            Test    Owner   ETA        Escalated
+  MCP × HTTPS     S6.1    Karl    <from Karl>  yes — TRUS-1713 unstarted
+  ____            ____    ____    ____         ____
+
+N/A — STATED SO NOBODY RE-CHASES THEM
+  - Eval/Monitor/AgentCert over edge: no edge transport in the SDK.
+    Only guardrails.decide() has one. Architectural, not a defect.
+  - Node x AgentCert: @trustmodel/sdk 0.3.4 has no AgentCert surface.
+  - Node Govern/edge passes but cannot prove WHICH transport served it (GAP 1).
+
+BLOCKED ON OTHERS
+  - S3.0 edge identity — Jayesh. Blocks the entire Py-edge column.
+  - S8.1 ANS / Trust Index routes — Jayesh.
+  - Demo agent with a live cert — Ankit.
+
+DONE TODAY
+  -
+TOMORROW
+  -</code></pre>
+  <p class="note"><strong>Before sending:</strong> strip anything local. No machine paths, no <code>~/Workspace/...</code>, no local env values, no key fragments. Cite ticket keys and public URLs only.</p>
+</section>
+
+<section>
+  <h2>6 · Escalation rules</h2>
+  <ul>
+    <li><strong>Any 🔴 on a DEMO ticket goes to Karl immediately</strong> — the sprint says so explicitly, not in the EOD report.</li>
+    <li><strong>Never invent an ETA for someone else's ticket.</strong> Write <code>&lt;from Karl&gt;</code> and chase it. A fabricated ETA is worse than a blank.</li>
+    <li><strong>A fail-open govern result (S3.4) is a security finding</strong>, not a reliability one. Escalate as such.</li>
+    <li><strong>Do not start Node.</strong> It cannot land before Wednesday's freeze and it competes with P0 work.</li>
+    <li><strong>Re-run S0 at the Thursday 07:00 war room.</strong> Tuesday's green does not carry to Thursday.</li>
+  </ul>
+</section>
+
+<footer>
+  Written Tue 29 Sept 2026. Every API name, tool name, file path and line reference here was read from the current checkouts — not from memory or documentation. Endpoint states are unauthenticated probes from one machine at one moment; re-verify at the war room. Test data is synthetic throughout: never substitute a real customer key, endpoint or agent.
+</footer>
+</div>

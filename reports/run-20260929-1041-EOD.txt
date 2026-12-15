@@ -1,0 +1,33 @@
+TrustModel EOD - SDK + MCP lane
+Run: run-20260929-1041   SDK: not-installed   Status: AMBER
+Base URL: (unset)   Edge configured: False
+
+MATRIX
+                  Py-HTTPS    Py-edge     MCP-stdio   MCP-HTTPS   Node
+----------------------------------------------------------------------
+SKU1 Eval         --          N/A         --          BLOCK       N/A
+SKU2 Monitor      --          N/A         --          BLOCK       N/A
+SKU3 Govern       --          --          --          BLOCK       N/A
+SKU4 AgentCert    --          N/A         --          BLOCK       N/A
+
+Legend: PASS ok | FAIL broken | BLOCK someone must fix | N/A path does not exist
+
+RED CELLS (4)
+  Cell      Test    Owner     ETA           Ticket
+  SKU1      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU2      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU3      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU4      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+
+N/A - STATED SO NOBODY RE-CHASES THEM
+  SKU1 Eval x edge: evaluations.py has no edge code path -- Aurora HTTPS only. Architectural, not a defect.
+  SKU2 Monitor x edge: agentic.py has no edge code path -- Aurora HTTPS only.
+  SKU4 AgentCert x edge: agentcert.py has no edge code path -- Aurora HTTPS only.
+  Node column: no Node SDK repo exists. Needs descope or scheduling.
+
+Note: this file is generated. Strip nothing else, but do not paste
+local paths or key material into the channel.

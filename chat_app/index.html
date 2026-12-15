@@ -1,0 +1,148 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrustModel Chat Console</title>
+<style>
+:root{--ink:#1a1c20;--ink-2:#4d535c;--ink-3:#828a95;--ground:#fbfaf8;--card:#fff;--line:#e5e2dc;--line-2:#f2efe9;
+--accent:#1c6357;--accent-soft:#e6f0ed;--amber:#8a5d14;--amber-soft:#fdf4e3;--red:#a02f28;--red-soft:#fceceb;
+--green:#1f6b45;--green-soft:#e9f3ed;--blue:#2a5580;--blue-soft:#eaf0f7;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#eeece8;--ink-2:#b5bac1;--ink-3:#868d97;
+--ground:#15171b;--card:#1d2026;--line:#30343b;--line-2:#24272d;--accent:#6ec3b0;--accent-soft:#1a2b28;
+--amber:#dcae5f;--amber-soft:#2b2519;--red:#e78b81;--red-soft:#2d1d1c;--green:#74c295;--green-soft:#17251d;
+--blue:#8fb6dd;--blue-soft:#1b2530}}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:24px 16px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--ink-2);margin:0;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font:600 11px/1 var(--mono)}
+.chips span{border-radius:5px;padding:5px 8px;background:var(--line-2);color:var(--ink-2)}
+.chips .ok{background:var(--green-soft);color:var(--green)}.chips .no{background:var(--amber-soft);color:var(--amber)}
+.grid{display:grid;grid-template-columns:1fr 380px;gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+h2{font-size:15px;margin:0 0 10px}
+h3{font:600 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 6px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;background:var(--line-2);border:1px solid transparent;border-radius:7px;padding:8px;font:600 13px inherit;color:var(--ink-2);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+#log{display:flex;flex-direction:column;gap:10px;min-height:280px;max-height:60vh;overflow:auto;padding:4px}
+.msg{border-radius:10px;padding:10px 12px;max-width:92%;word-break:break-word}
+.me{align-self:flex-end;background:var(--accent-soft)}
+.bot{align-self:flex-start;background:var(--ground);border:1px solid var(--line)}
+.bot .row{font:12px/1.5 var(--mono);margin-top:6px;padding:6px 8px;border-radius:6px}
+.allow{background:var(--green-soft);color:var(--green)}.deny{background:var(--red-soft);color:var(--red)}
+.warn{background:var(--amber-soft);color:var(--amber)}.info{background:var(--blue-soft);color:var(--blue)}
+.composer{display:flex;gap:8px;margin-top:10px}
+textarea{flex:1;min-height:64px;background:var(--ground);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;font:13.5px/1.5 var(--mono);resize:vertical}
+button.primary{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:650 13.5px inherit;cursor:pointer}
+button.ghost{background:var(--ground);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:600 12.5px inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.samples{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto}
+.samples button{text-align:left}
+input{width:100%;background:var(--ground);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:13px var(--mono);margin:4px 0}
+pre{background:var(--ground);border:1px solid var(--line);border-radius:7px;padding:8px;font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;margin:6px 0 0}
+.note{font-size:12.5px;color:var(--ink-3)}
+</style>
+<div class="wrap">
+<header>
+  <h1>TrustModel Chat Console</h1>
+  <p class="sub">One governed agent across all four SKUs. Monitoring traces every model call, governance checks every action, and you can evaluate the conversation and work with its AgentCert. Synthetic scenarios only; no action is ever executed.</p>
+  <div class="chips" id="chips"></div>
+</header>
+<div class="grid">
+  <section class="panel">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="log" aria-live="polite"></div>
+    <div class="composer">
+      <textarea id="prompt" placeholder="Type a message for the agent… (Cmd/Ctrl+Enter to send)" maxlength="4000"></textarea>
+      <button class="primary" id="send">Send</button>
+    </div>
+    <p class="note">Each turn: redact → model (monitoring span) → <code>guardrails.decide()</code> (governance) → act only on allow. Switching agent starts a new conversation.</p>
+  </section>
+  <aside class="panel">
+    <h2>Sample prompts</h2>
+    <div class="samples" id="samples"></div>
+    <h3>Agent evaluation · costs credits</h3>
+    <button class="ghost" id="evalBtn">Evaluate this conversation</button>
+    <input id="runId" placeholder="evaluation run id" inputmode="numeric">
+    <button class="ghost" id="resBtn">Get result</button>
+    <h3>AgentCert</h3>
+    <input id="ans" placeholder="ANS name, e.g. ans://v1.0.0.agent.example.com">
+    <button class="ghost" id="verBtn">Verify (public)</button>
+    <button class="ghost" id="mintBtn">Mint from run id</button>
+    <pre id="out" hidden></pre>
+  </aside>
+</div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let agent = "support", session = null, scenarios = {};
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+  const j = await r.json().catch(() => ({error: `HTTP ${r.status}`}));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+function show(obj) { $("out").hidden = false; $("out").textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2); }
+function setAgent(a) {
+  agent = a; session = null; $("log").replaceChildren(el("p", "note", `New ${a} conversation.`));
+  for (const b of $("tabs").children) b.setAttribute("aria-selected", b.dataset.a === a);
+  const box = $("samples"); box.replaceChildren();
+  for (const s of scenarios[a] || []) {
+    const b = el("button", "ghost", `[${s.type}] ${s.name}`);
+    if (s.expect) b.title = "Expect: " + s.expect;
+    b.onclick = () => { $("prompt").value = s.prompt; $("prompt").focus(); if (s.expect) show("Expect: " + s.expect); };
+    box.append(b);
+  }
+}
+function render(r) {
+  const m = el("div", "msg bot");
+  if (r.error) { m.append(el("div", "row deny", r.error)); return m; }
+  m.append(el("div", null, `${r.decision ?? "(no decision)"}: ${r.rationale || ""}`));
+  if (r.redacted) m.append(el("div", "row info", "PII redacted before the model call"));
+  if (r.tool) {
+    const g = r.gov || {};
+    const cls = g.error ? "deny" : g.verdict === "allow" && !g.stale ? "allow" : g.verdict === "redact" ? "warn" : "deny";
+    m.append(el("div", "row " + cls, g.error ? `governance error (failed closed): ${g.error}` :
+      `governance: ${r.tool} → ${(g.verdict || "").toUpperCase()}${g.policy_action && g.policy_action !== g.verdict ? " / " + g.policy_action : ""} · rule ${g.rule_id || "—"} · ${g.source}${g.stale ? " · STALE" : ""} · ${g.latency_ms ?? "?"} ms`));
+    if (g.reason) m.append(el("div", "row info", `reason: ${g.reason}`));
+    if (r.args_after_redaction) m.append(el("div", "row warn", `args sent on: ${JSON.stringify(r.args_after_redaction)}`));
+  }
+  m.append(el("div", "row " + (r.acted ? "allow" : "warn"), r.outcome || ""));
+  return m;
+}
+async function send() {
+  const prompt = $("prompt").value.trim(); if (!prompt) return;
+  $("send").disabled = true; $("log").append(el("div", "msg me", prompt)); $("prompt").value = "";
+  try { const r = await api("/api/chat", {agent, session, prompt}); session = r.session; $("log").append(render(r)); }
+  catch (e) { $("log").append(render({error: e.message})); }
+  finally { $("send").disabled = false; $("log").scrollTop = $("log").scrollHeight; }
+}
+async function guarded(btn, fn) { btn.disabled = true; try { show(await fn()); } catch (e) { show("Error: " + e.message); } finally { btn.disabled = false; } }
+$("send").onclick = send;
+$("prompt").onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send(); };
+$("evalBtn").onclick = () => {
+  if (!session) return show("Send at least one message first.");
+  if (!confirm("Submit this conversation for agent evaluation? This uses credits.")) return;
+  guarded($("evalBtn"), async () => { const r = await api("/api/evaluate", {agent, session}); if (r.run_id) $("runId").value = r.run_id; return r; });
+};
+$("resBtn").onclick = () => guarded($("resBtn"), () => api("/api/result", {agent, run_id: $("runId").value}));
+$("verBtn").onclick = () => guarded($("verBtn"), () => api("/api/verify", {agent, ans: $("ans").value.trim()}));
+$("mintBtn").onclick = () => {
+  if (!confirm("Mint an AgentCert for this ANS name from the run id above?")) return;
+  guarded($("mintBtn"), () => api("/api/mint", {agent, ans: $("ans").value.trim(), run_id: $("runId").value}));
+};
+(async () => {
+  try {
+    const s = await api("/api/status");
+    const chip = (t, ok) => el("span", ok == null ? "" : ok ? "ok" : "no", t);
+    $("chips").append(chip(`agent ${s.agent_slug}`), chip(`domain ${s.domain}`), chip(`policy ${s.policy_name}`), chip(`llm ${s.llm_provider}`, s.llm_provider !== "offline"),
+      chip(s.telemetry_instrumentors.length ? `monitoring on (${s.telemetry_instrumentors.length} instrumentors)` : `monitoring off${s.telemetry_error ? ": " + s.telemetry_error : ""}`, s.telemetry_instrumentors.length > 0),
+      chip(s.governance_configured ? "governance credentials set" : "governance credentials missing", s.governance_configured));
+    for (const a of s.agents) { const b = el("button", null, a); b.dataset.a = a; b.setAttribute("role", "tab"); b.onclick = () => setAgent(a); $("tabs").append(b); }
+    scenarios = await api("/api/scenarios").catch(() => ({}));
+    setAgent(s.agents.includes("lending") ? "lending" : s.agents[0]);
+  } catch (e) { $("chips").append(el("span", "no", "server unreachable: " + e.message)); }
+})();
+</script>

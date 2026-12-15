@@ -1,0 +1,6 @@
+# The SDK under test. Prefer the local checkout so you test the code that
+# ships, not whatever version happens to be on PyPI:
+#     pip install -e ../trustmodel-python-sdk
+trustmodel>=3.7.0
+
+pytest>=7.4

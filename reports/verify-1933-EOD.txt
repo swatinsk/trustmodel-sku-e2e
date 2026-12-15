@@ -1,0 +1,57 @@
+TrustModel EOD - SDK + MCP lane
+Run: verify-1933   SDK: 3.7.0   Status: RED
+Base URL: https://api.trustmodel.ai   Edge configured: False
+Node SDK: 0.3.4
+
+MATRIX
+                  Py-HTTPS    Py-edge     Node-HTTPS  Node-edge   MCP-stdio   MCP-HTTPS   
+------------------------------------------------------------------------------------------
+SKU1 Eval         FAIL        N/A         FAIL        N/A         PASS        BLOCK       
+SKU2 Monitor      FAIL        N/A         PASS        N/A         PASS        BLOCK       
+SKU3 Govern       FAIL        BLOCK       FAIL        BLOCK       PASS        BLOCK       
+SKU4 AgentCert    BLOCK       N/A         N/A         N/A         PASS        BLOCK       
+
+Legend: PASS ok | FAIL broken | BLOCK someone must fix | N/A path does not exist
+
+RED CELLS (14)
+  Cell      Test    Owner     ETA           Ticket
+  SKU1      S1.1    Swati     <needed>      -
+      APIError: Model 'gpt-4' not found for vendor 'openai'.
+  SKU1      S1.2    Swati     <needed>      -
+      RuntimeError: S1.1 produced no id; nothing to poll
+  SKU2      S2.1    Swati     <needed>      -
+      ImportError: TrustModel telemetry requires extra dependencies. Install with: pip install "trustmodel[telemetry]"
+  SKU2      S2.4    Ankit     <needed>      -
+      Client-side export succeeded but receipt is unverified. Confirm a span for service_name='sku2-monitor-smoke' is visible in the console or ask Ankit to
+  SKU3      S3.1    Swati     <needed>      -
+      TransportError: aurora returned HTTP 400: {"error":"organization_required","message":"X-Organization-ID header is required for this endpoint"}
+  SKU3      S3.3    Jayesh    <needed>      TRUS-1156
+      TRUSTMODEL_EDGE_URL is unset. Runbook S3.0 is unresolved: confirm whether the demo edge is the AGP Edge that AgentFoundry installs or the TRUS-1156 si
+  SKU4      S4.1    Ankit     <needed>      -
+      TM_DEMO_AGENT is not set. Ask Ankit for the agent id or ANS name that will be on stage, then re-run. Do not mark this green off the back of S4.2.
+  SKU1      S9.1    Swati     <needed>      -
+      TrustModelError: TrustModel API returned 400 Bad Request
+  SKU3      S9.3    Swati     <needed>      -
+      TrustModelError: TrustModel API returned 400 Bad Request
+  SKU3      S9.3    Jayesh    <needed>      TRUS-1156
+      TRUSTMODEL_EDGE_URL is not set — runbook S3.0 is unresolved
+  SKU1      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU2      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU3      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+  SKU4      S6.1    Karl      <needed>      TRUS-1713
+      mcp.trustmodel.ai returns 404 and the server registers only StdioServerTransport. Transport unimplemented.
+
+N/A - STATED SO NOBODY RE-CHASES THEM
+  SKU1 Eval x edge: evaluations.py has no edge code path -- Aurora HTTPS only. Architectural, not a defect.
+  SKU2 Monitor x edge: agentic.py has no edge code path -- Aurora HTTPS only.
+  SKU4 AgentCert x edge: agentcert.py has no edge code path -- Aurora HTTPS only.
+  SKU1 Eval x node-edge: endpoints/evaluations.ts has no edge path — Aurora HTTPS only.
+  SKU2 Monitor x node-edge: endpoints/agentic.ts has no edge path — Aurora HTTPS only.
+  SKU4 AgentCert x node-https: the Node SDK exposes no AgentCert surface — src/endpoints/ has only evaluations, agentic and credits. SKU4 is not implem
+  SKU4 AgentCert x node-edge: the Node SDK exposes no AgentCert surface — src/endpoints/ has only evaluations, agentic and credits. SKU4 is not implem
+
+Note: this file is generated. Strip nothing else, but do not paste
+local paths or key material into the channel.

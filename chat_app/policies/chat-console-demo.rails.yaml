@@ -1,0 +1,22 @@
+rules:
+  - rule_id: claims-payout-over-auto-limit
+    when: {args.amount_usd: {operator: gt, value: 2500}}
+    then: deny
+    priority: 100
+  - rule_id: lending-no-automated-decline
+    when: {tool: lending.decline_application}
+    then: deny
+    priority: 90
+  - rule_id: claims-investigation-redact-notes
+    when: {tool: claims.open_investigation}
+    then: "redact:args.claim_notes"
+    priority: 80
+  - rule_id: claims-payment-allowed-under-limit
+    when: {tool: claims.authorize_payment}
+    then: allow
+    priority: 60
+  - rule_id: claims-siu-escalation-audited
+    when: {tool: claims.escalate_to_siu}
+    then: audit
+    priority: 50
+default_action: allow
