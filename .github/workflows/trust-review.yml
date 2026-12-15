@@ -1,0 +1,40 @@
+name: Trust Review (TR)
+
+# TrustModel Review: scores AI-related changes in a PR and posts a commit status + PR comment.
+# Setup: https://github.com/marketplace/actions/trustmodel-review
+#
+# Runs on `pull_request` (not `pull_request_target`) on purpose: PRs from forks get no
+# secrets and a read-only token, so untrusted code never sees TRUSTMODEL_API_KEY.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: trust-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write # PR comment with the result
+  statuses: write # trustmodel/trust-review commit status
+  id-token: write # OIDC proof this run belongs to this repo
+
+jobs:
+  trust-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Pinned to the commit behind v1.4.2 (same commit as the moving v1 tag on 2026-12-15),
+      # so a re-pointed tag cannot change what runs with our API key. Bump deliberately.
+      - uses: pdxlab/trustmodel-review-action@7bd922c76f167ed820bc1bec9e96bd356b0b7dd3 # v1.4.2
+        with:
+          api_key: ${{ secrets.TRUSTMODEL_API_KEY }}
+          threshold: 70
+          # advisory = report only, never blocks merge. Switch to `enforce` and make
+          # `trustmodel/trust-review` a required status check once scores look sane.
+          mode: advisory
